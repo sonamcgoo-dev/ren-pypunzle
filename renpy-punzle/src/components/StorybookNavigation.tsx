@@ -52,16 +52,13 @@ const StorybookNavigation: React.FC = () => {
       {/* Navigation Items */}
       <div className="flex-1 py-4 overflow-auto custom-scrollbar">
         <ul className="space-y-1 px-3">
-          {navItems.map((item, index) => {
+          {navItems.map((item, _index) => {
             const Icon = item.icon
             const isActive = location.pathname === item.path
             
             return (
-              <motion.li
+              <li
                 key={item.path}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.05 }}
               >
                 <Link
                   to={item.path}
@@ -92,9 +89,7 @@ const StorybookNavigation: React.FC = () => {
                       </p>
                     </div>
                     {isActive && (
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
+                      <div
                         className="w-2 h-2 bg-midnight-900 rounded-full"
                       />
                     )}
@@ -105,7 +100,7 @@ const StorybookNavigation: React.FC = () => {
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-gold-200 to-transparent opacity-0 group-hover:opacity-20 transition-opacity rounded-lg" />
                   )}
                 </Link>
-              </motion.li>
+              </li>
             )
           })}
         </ul>

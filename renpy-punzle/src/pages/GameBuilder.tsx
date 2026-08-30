@@ -8,7 +8,6 @@ const GameBuilder: React.FC = () => {
   const [prompt, setPrompt] = useState('')
   const [isGenerating, setIsGenerating] = useState(false)
   const [generatedContent, setGeneratedContent] = useState<any>(null)
-  const [activeTab, setActiveTab] = useState<'story' | 'characters' | 'images' | 'audio'>('story')
 
   const handleGenerateScript = async () => {
     if (!currentProject || !prompt.trim()) return

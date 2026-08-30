@@ -232,12 +232,8 @@ impl Debugger {
         if let Some(session) = &mut self.session {
             for breakpoint in &session.breakpoints {
                 if breakpoint.file_path == file_path && breakpoint.line == line && breakpoint.enabled {
-                    // Check condition if present
-                    if let Some(condition) = &breakpoint.condition {
-                        // In a real implementation, evaluate the condition
-                        // For now, always break on condition presence
-                        return true;
-                    }
+                    // Check condition if present – real implementation would evaluate it
+                    let _condition = &breakpoint.condition;
                     return true;
                 }
             }

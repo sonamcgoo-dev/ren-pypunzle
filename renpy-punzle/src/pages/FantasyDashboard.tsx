@@ -114,7 +114,7 @@ const FantasyDashboard: React.FC = () => {
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {featuredTemplates.map((template, index) => (
+              {featuredTemplates.map((template, _index) => (
                 <div
                   key={template.id}
                   className={`bg-gradient-to-br ${template.genre === 'Fantasy' ? 'from-purple-100 to-purple-200' : 
@@ -169,7 +169,7 @@ const FantasyDashboard: React.FC = () => {
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {quickActions.map((action, index) => {
+              {quickActions.map((action, _index) => {
                 const Icon = action.icon
                 return (
                   <Link
@@ -197,7 +197,7 @@ const FantasyDashboard: React.FC = () => {
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {magicFeatures.map((feature, index) => {
+              {magicFeatures.map((feature, _index) => {
                 const Icon = feature.icon
                 return (
                   <div

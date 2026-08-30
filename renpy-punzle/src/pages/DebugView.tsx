@@ -5,9 +5,9 @@ import {
   BugIcon, 
   PlayIcon, 
   PauseIcon, 
-  StepOverIcon, 
-  StepIntoIcon, 
-  StepOutIcon,
+  ChevronRightIcon,
+  ChevronsRightIcon,
+  CornerDownLeftIcon,
   SquareIcon,
   PlusIcon,
   TrashIcon,
@@ -64,26 +64,6 @@ const DebugView: React.FC = () => {
       addConsoleLog('Debug session stopped')
     } catch (error) {
       console.error('Failed to stop debug session:', error)
-    }
-  }
-
-  const addBreakpoint = async (file: string, line: number) => {
-    try {
-      const id = await invoke('add_breakpoint', { 
-        filePath: file, 
-        line, 
-        condition: null 
-      })
-      setBreakpoints(prev => [...prev, {
-        id: id as string,
-        file_path: file,
-        line,
-        enabled: true,
-        hit_count: 0
-      }])
-      addConsoleLog(`Breakpoint added at ${file}:${line}`)
-    } catch (error) {
-      console.error('Failed to add breakpoint:', error)
     }
   }
 
@@ -239,7 +219,7 @@ const DebugView: React.FC = () => {
                 onClick={stepOver}
                 className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
               >
-                <StepOverIcon className="w-5 h-5" />
+                <ChevronRightIcon className="w-5 h-5" />
                 Step Over
               </button>
               
@@ -247,7 +227,7 @@ const DebugView: React.FC = () => {
                 onClick={stepInto}
                 className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
               >
-                <StepIntoIcon className="w-5 h-5" />
+                <ChevronsRightIcon className="w-5 h-5" />
                 Step Into
               </button>
               
@@ -255,7 +235,7 @@ const DebugView: React.FC = () => {
                 onClick={stepOut}
                 className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
               >
-                <StepOutIcon className="w-5 h-5" />
+                <CornerDownLeftIcon className="w-5 h-5" />
                 Step Out
               </button>
               

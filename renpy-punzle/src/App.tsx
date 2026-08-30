@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { HashRouter as Router, Routes, Route } from 'react-router-dom'
 import StorybookNavigation from './components/StorybookNavigation'
 import CommandPalette from './components/CommandPalette'

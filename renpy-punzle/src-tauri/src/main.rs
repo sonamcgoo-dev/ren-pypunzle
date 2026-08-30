@@ -8,43 +8,16 @@ mod file_system;
 mod linting;
 mod debugging;
 
-use std::path::PathBuf;
-use tauri::Manager;
+use std::sync::Mutex;
 use file_system::FileInfo;
 use linting::{LintIssue, RenPyLinter};
-use debugging::{Debugger, Breakpoint, DebugSession};
+use debugging::{Debugger, Breakpoint};
+use project::{CharacterInfo, AssetInfo, GameState, ProjectInfo};
 
-#[derive(Debug, serde::Serialize, serde::Deserialize)]
-struct ProjectInfo {
-    name: String,
-    path: PathBuf,
-    created_at: String,
-}
+/// Tauri-managed state for the debug session.
+struct DebuggerState(Mutex<Debugger>);
 
-#[derive(Debug, serde::Serialize, serde::Deserialize)]
-struct GameState {
-    current_scene: String,
-    characters: Vec<CharacterInfo>,
-    assets: Vec<AssetInfo>,
-}
-
-#[derive(Debug, serde::Serialize, serde::Deserialize)]
-struct CharacterInfo {
-    id: String,
-    name: String,
-    description: String,
-    personality: String,
-    image_path: Option<String>,
-}
-
-#[derive(Debug, serde::Serialize, serde::Deserialize)]
-struct AssetInfo {
-    id: String,
-    name: String,
-    asset_type: String,
-    path: String,
-    metadata: serde_json::Value,
-}
+// ── Project commands ──────────────────────────────────────────────────────────
 
 #[tauri::command]
 async fn create_project(name: String, base_path: String) -> Result<ProjectInfo, String> {
@@ -52,6 +25,22 @@ async fn create_project(name: String, base_path: String) -> Result<ProjectInfo, 
         .await
         .map_err(|e| e.to_string())
 }
+
+#[tauri::command]
+async fn get_project_state(project_path: String) -> Result<GameState, String> {
+    project::get_project_state(&project_path)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn export_game(project_path: String, export_path: String) -> Result<String, String> {
+    project::export_game(&project_path, &export_path)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+// ── AI commands ───────────────────────────────────────────────────────────────
 
 #[tauri::command]
 async fn generate_script(prompt: String, project_path: String) -> Result<String, String> {
@@ -93,20 +82,6 @@ async fn generate_audio(
 }
 
 #[tauri::command]
-async fn get_project_state(project_path: String) -> Result<GameState, String> {
-    project::get_project_state(&project_path)
-        .await
-        .map_err(|e| e.to_string())
-}
-
-#[tauri::command]
-async fn export_game(project_path: String, export_path: String) -> Result<String, String> {
-    project::export_game(&project_path, &export_path)
-        .await
-        .map_err(|e| e.to_string())
-}
-
-#[tauri::command]
 async fn list_ai_models() -> Result<Vec<String>, String> {
     ai::list_available_models()
         .await
@@ -119,6 +94,8 @@ async fn test_ai_connection(model_name: String) -> Result<bool, String> {
         .await
         .map_err(|e| e.to_string())
 }
+
+// ── File-system commands ──────────────────────────────────────────────────────
 
 #[tauri::command]
 async fn read_file(path: String) -> Result<String, String> {
@@ -141,6 +118,8 @@ async fn list_directory(path: String) -> Result<Vec<FileInfo>, String> {
         .map_err(|e| e.to_string())
 }
 
+// ── Asset commands ────────────────────────────────────────────────────────────
+
 #[tauri::command]
 async fn delete_asset(project_path: String, asset_id: String) -> Result<(), String> {
     assets::delete_asset(&project_path, &asset_id)
@@ -148,182 +127,191 @@ async fn delete_asset(project_path: String, asset_id: String) -> Result<(), Stri
         .map_err(|e| e.to_string())
 }
 
+// ── Linting commands ──────────────────────────────────────────────────────────
+
 #[tauri::command]
 async fn lint_script(script_content: String) -> Result<Vec<LintIssue>, String> {
     let linter = RenPyLinter::new(script_content);
-    linter.lint()
-        .map_err(|e| e.to_string())
+    linter.lint().map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 async fn fix_lint_issues(script_content: String, issues: Vec<LintIssue>) -> Result<String, String> {
     let linter = RenPyLinter::new(script_content);
-    linter.fix_issues(&issues)
+    linter.fix_issues(&issues).map_err(|e| e.to_string())
+}
+
+// ── Debug commands (safe state via Tauri managed state) ───────────────────────
+
+#[tauri::command]
+fn start_debug_session(
+    project_path: String,
+    state: tauri::State<DebuggerState>,
+) -> Result<String, String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .start_session(project_path)
         .map_err(|e| e.to_string())
 }
 
-// Global debugger instance (in production, this would be managed properly)
-static mut DEBUGGER: Option<Debugger> = None;
-
 #[tauri::command]
-fn start_debug_session(project_path: String) -> Result<String, String> {
-    unsafe {
-        DEBUGGER = Some(Debugger::new());
-        DEBUGGER.as_mut().unwrap()
-            .start_session(project_path)
-            .map_err(|e| e.to_string())
-    }
+fn stop_debug_session(state: tauri::State<DebuggerState>) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .stop_session()
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn stop_debug_session() -> Result<(), String> {
-    unsafe {
-        if let Some(debugger) = &mut DEBUGGER {
-            debugger.stop_session().map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn add_breakpoint(
+    file_path: String,
+    line: usize,
+    condition: Option<String>,
+    state: tauri::State<DebuggerState>,
+) -> Result<String, String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .add_breakpoint(file_path, line, condition)
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn add_breakpoint(file_path: String, line: usize, condition: Option<String>) -> Result<String, String> {
-    unsafe {
-        if let Some(debugger) = &mut DEBUGGER {
-            debugger.add_breakpoint(file_path, line, condition).map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn remove_breakpoint(
+    breakpoint_id: String,
+    state: tauri::State<DebuggerState>,
+) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .remove_breakpoint(breakpoint_id)
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn remove_breakpoint(breakpoint_id: String) -> Result<(), String> {
-    unsafe {
-        if let Some(debugger) = &mut DEBUGGER {
-            debugger.remove_breakpoint(breakpoint_id).map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn toggle_breakpoint(
+    breakpoint_id: String,
+    state: tauri::State<DebuggerState>,
+) -> Result<bool, String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .toggle_breakpoint(breakpoint_id)
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn toggle_breakpoint(breakpoint_id: String) -> Result<bool, String> {
-    unsafe {
-        if let Some(debugger) = &mut DEBUGGER {
-            debugger.toggle_breakpoint(breakpoint_id).map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn get_breakpoints(state: tauri::State<DebuggerState>) -> Result<Vec<Breakpoint>, String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .get_breakpoints()
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn get_breakpoints() -> Result<Vec<Breakpoint>, String> {
-    unsafe {
-        if let Some(debugger) = &DEBUGGER {
-            debugger.get_breakpoints().map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn debug_step_over(state: tauri::State<DebuggerState>) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .step_over()
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn debug_step_over() -> Result<(), String> {
-    unsafe {
-        if let Some(debugger) = &mut DEBUGGER {
-            debugger.step_over().map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn debug_step_into(state: tauri::State<DebuggerState>) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .step_into()
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn debug_step_into() -> Result<(), String> {
-    unsafe {
-        if let Some(debugger) = &mut DEBUGGER {
-            debugger.step_into().map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn debug_step_out(state: tauri::State<DebuggerState>) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .step_out()
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn debug_step_out() -> Result<(), String> {
-    unsafe {
-        if let Some(debugger) = &mut DEBUGGER {
-            debugger.step_out().map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn debug_continue(state: tauri::State<DebuggerState>) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .continue_execution()
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn debug_continue() -> Result<(), String> {
-    unsafe {
-        if let Some(debugger) = &mut DEBUGGER {
-            debugger.continue_execution().map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn debug_pause(state: tauri::State<DebuggerState>) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .pause()
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn debug_pause() -> Result<(), String> {
-    unsafe {
-        if let Some(debugger) = &mut DEBUGGER {
-            debugger.pause().map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn get_debug_variables(
+    state: tauri::State<DebuggerState>,
+) -> Result<std::collections::HashMap<String, debugging::DebugVariable>, String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .get_variables()
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn get_debug_variables() -> Result<std::collections::HashMap<String, debugging::DebugVariable>, String> {
-    unsafe {
-        if let Some(debugger) = &DEBUGGER {
-            debugger.get_variables().map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn set_debug_variable(
+    name: String,
+    value: String,
+    state: tauri::State<DebuggerState>,
+) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .set_variable(name, value)
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn set_debug_variable(name: String, value: String) -> Result<(), String> {
-    unsafe {
-        if let Some(debugger) = &mut DEBUGGER {
-            debugger.set_variable(name, value).map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
+fn evaluate_debug_expression(
+    expression: String,
+    state: tauri::State<DebuggerState>,
+) -> Result<String, String> {
+    state
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .evaluate_expression(expression)
+        .map_err(|e| e.to_string())
 }
 
-#[tauri::command]
-fn evaluate_debug_expression(expression: String) -> Result<String, String> {
-    unsafe {
-        if let Some(debugger) = &DEBUGGER {
-            debugger.evaluate_expression(expression).map_err(|e| e.to_string())
-        } else {
-            Err("No active debug session".to_string())
-        }
-    }
-}
+// ── Entry point ───────────────────────────────────────────────────────────────
 
 fn main() {
     tauri::Builder::default()
-        .setup(|app| {
-            // Initialize any global state here
-            Ok(())
-        })
+        .manage(DebuggerState(Mutex::new(Debugger::new())))
+        .setup(|_app| Ok(()))
         .invoke_handler(tauri::generate_handler![
             create_project,
             generate_script,
@@ -358,3 +346,4 @@ fn main() {
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
+

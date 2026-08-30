@@ -1,15 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import Editor from '@monaco-editor/react'
 import { 
-  CodeIcon, 
   PlayIcon, 
   BugIcon, 
   CheckCircleIcon, 
   XCircleIcon,
   ZapIcon,
   BookIcon,
-  LayersIcon,
-  TerminalIcon
 } from 'lucide-react'
 
 interface AdvancedEditorProps {
@@ -126,14 +123,14 @@ const AdvancedEditor: React.FC<AdvancedEditorProps> = ({
           const labelName = `label_${Date.now()}`
           editor.executeEdits('', [{
             range: selection,
-            text: `label ${labelName}:\n    ${selectedText.split('\n').map(line => '    ' + line).join('\n')}`,
+            text: `label ${labelName}:\n    ${selectedText.split('\n').map((line: string) => '    ' + line).join('\n')}`,
             forceMoveMarkers: true
           }])
         }
         break
       case 'Comment Selection':
         if (selectedText) {
-          const commented = selectedText.split('\n').map(line => '# ' + line).join('\n')
+          const commented = selectedText.split('\n').map((line: string) => '# ' + line).join('\n')
           editor.executeEdits('', [{
             range: selection,
             text: commented,
@@ -143,7 +140,7 @@ const AdvancedEditor: React.FC<AdvancedEditorProps> = ({
         break
       case 'Uncomment Selection':
         if (selectedText) {
-          const uncommented = selectedText.split('\n').map(line => 
+          const uncommented = selectedText.split('\n').map((line: string) => 
             line.startsWith('# ') ? line.substring(2) : line
           ).join('\n')
           editor.executeEdits('', [{

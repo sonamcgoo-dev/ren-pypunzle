@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react'
-import { invoke } from '@tauri-apps/api/tauri'
+import React, { useState } from 'react'
 import { useProjectStore } from '../store/projectStore'
 import { 
   PlayIcon, 
@@ -132,7 +131,7 @@ const GamePreview: React.FC = () => {
                     disabled={!isRunning}
                     className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 text-white rounded-lg transition-colors"
                   >
-                    <RefreshIcon className="w-4 h-4" />
+                    <RefreshCwIcon className="w-4 h-4" />
                     Restart Scene
                   </button>
                 </div>
