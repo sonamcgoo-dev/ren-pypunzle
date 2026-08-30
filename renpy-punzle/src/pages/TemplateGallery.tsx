@@ -17,9 +17,7 @@ const TemplateGallery: React.FC = () => {
   const { 
     templates, 
     customTemplates, 
-    selectedTemplate, 
     selectTemplate, 
-    addTemplate, 
     removeTemplate, 
     duplicateTemplate
   } = useTemplateStore()
@@ -180,7 +178,7 @@ const TemplateGallery: React.FC = () => {
         {/* Templates Grid */}
         {viewMode === 'grid' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredTemplates.map((template, index) => (
+            {filteredTemplates.map((template, _index) => (
               <div
                 key={template.id}
                 className={`bg-gradient-to-br ${genreColors[template.genre] || genreColors.all} rounded-xl p-6 border-2 shadow-bookstorybook hover:shadow-magical transition-all duration-300 transform hover:scale-105 relative group`}
@@ -266,7 +264,7 @@ const TemplateGallery: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            {filteredTemplates.map((template, index) => (
+            {filteredTemplates.map((template, _index) => (
               <div
                 key={template.id}
                 className={`bg-gradient-to-r ${genreColors[template.genre] || genreColors.all} rounded-xl p-6 border-2 shadow-bookstorybook hover:shadow-magical transition-all duration-300`}

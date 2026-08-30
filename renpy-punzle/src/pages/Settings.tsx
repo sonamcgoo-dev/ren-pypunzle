@@ -3,8 +3,7 @@ import { invoke } from '@tauri-apps/api/tauri'
 import { useAIStore } from '../store/aiStore'
 import { 
   SettingsIcon, 
-  CpuIcon, 
-  KeyIcon, 
+  CpuIcon,
   CheckIcon, 
   RefreshCwIcon,
   SaveIcon
@@ -15,10 +14,6 @@ const Settings: React.FC = () => {
   const [localModels, setLocalModels] = useState<string[]>([])
   const [testResults, setTestResults] = useState<Record<string, boolean>>({})
 
-  useEffect(() => {
-    loadAvailableModels()
-  }, [loadAvailableModels])
-
   const loadAvailableModels = useCallback(async () => {
     try {
       const models = await invoke('list_ai_models') as string[]
@@ -27,6 +22,10 @@ const Settings: React.FC = () => {
       console.error('Failed to load models:', err)
     }
   }, [])
+
+  useEffect(() => {
+    loadAvailableModels()
+  }, [loadAvailableModels])
 
   const handleTestConnection = async (modelName: string) => {
     const result = await testConnection(modelName)
@@ -39,12 +38,6 @@ const Settings: React.FC = () => {
     alert('Configuration saved!')
   }
 
-  const aiProviders = [
-    { id: 'ollama', name: 'Ollama (Local)', icon: CpuIcon, color: 'bg-green-600' },
-    { id: 'openai', name: 'OpenAI', icon: KeyIcon, color: 'bg-blue-600' },
-    { id: 'anthropic', name: 'Anthropic', icon: KeyIcon, color: 'bg-purple-600' },
-    { id: 'huggingface', name: 'Hugging Face', icon: KeyIcon, color: 'bg-yellow-600' },
-  ]
 
   return (
     <div className="p-8">
@@ -112,7 +105,7 @@ const Settings: React.FC = () => {
                   onClick={loadAvailableModels}
                   className="flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-lg transition-colors"
                 >
-                  <RefreshIcon className="w-4 h-4" />
+                  <RefreshCwIcon className="w-4 h-4" />
                   Refresh Models
                 </button>
               </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { invoke } from '@tauri-apps/api/tauri'
 import { useProjectStore } from '../store/projectStore'
 import { 
@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 
 const AssetManager: React.FC = () => {
-  const { currentProject, assets, addAsset, removeAsset } = useProjectStore()
+  const { currentProject, assets, removeAsset } = useProjectStore()
   const [filter, setFilter] = useState<'all' | 'image' | 'audio'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [isUploading, setIsUploading] = useState(false)

@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { invoke } from '@tauri-apps/api/tauri'
 import { useBYOKStore } from '../store/byokStore'
 import { 
   KeyIcon, 
@@ -15,12 +14,10 @@ import {
 const BYOKConfig: React.FC = () => {
   const { 
     customEndpoints, 
-    costTracking, 
     addEndpoint, 
     removeEndpoint, 
     updateEndpoint, 
     testEndpoint,
-    trackCost,
     resetCostTracking,
     getCostReport 
   } = useBYOKStore()
@@ -291,8 +288,8 @@ const BYOKConfig: React.FC = () => {
                     <p className="text-sm text-gray-400 mb-1">{endpoint.method} {endpoint.url}</p>
                     <div className="flex gap-4 text-xs text-gray-500">
                       <span>Auth: {endpoint.auth_type}</span>
-                      {endpoint.cost_per_request > 0 && <span>Cost/req: ${endpoint.cost_per_request}</span>}
-                      {endpoint.cost_per_token > 0 && <span>Cost/1K tokens: ${endpoint.cost_per_token}</span>}
+                      {(endpoint.cost_per_request ?? 0) > 0 && <span>Cost/req: ${endpoint.cost_per_request}</span>}
+                      {(endpoint.cost_per_token ?? 0) > 0 && <span>Cost/1K tokens: ${endpoint.cost_per_token}</span>}
                     </div>
                   </div>
                   

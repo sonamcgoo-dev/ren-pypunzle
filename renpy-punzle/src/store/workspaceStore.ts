@@ -51,7 +51,7 @@ interface WorkspaceState {
   clearRecentProjects: () => void
   
   // Batch operations
-  createBatchOperation: (name: string, type: BatchOperation['type'], items: any[]) => void
+  createBatchOperation: (name: string, type: BatchOperation['type'], items: any[]) => string
   updateBatchProgress: (id: string, progress: number, completed: number) => void
   completeBatchOperation: (id: string, success: boolean, errors?: string[]) => void
   cancelBatchOperation: (id: string) => void
@@ -159,6 +159,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     set((state) => ({
       batchOperations: [...state.batchOperations, operation]
     }))
+    return operation.id
   },
   
   updateBatchProgress: (id, progress, completed) => {

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-08-30
+
 ### Added
 - Fantasy storybook-themed UI with magical embellishments
 - Story template system with 5 built-in templates
@@ -16,13 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Advanced editor with snippets and macros
 - BYOK (Bring Your Own Key) configuration with cost tracking
 - Extension system for external app integration
-- Ren'Py script linter and syntax checker
+- Ren'Py script linter and syntax checker with auto-fix
 - Debugging tools with breakpoints and variable tracking
 - Command palette with keyboard shortcuts (Ctrl+Shift+P)
 - Custom color palette (parchment, gold, midnight, crystal, forest, ruby)
 - Fantasy typography (Cinzel, Cormorant Garamond, Crimson Text, Uncial Antiqua)
 - CSS animations replacing framer-motion
 - Build optimization with code splitting and minification
+- AI-powered script, character, image, and audio generation via Ollama
+- Project scaffolding with starter script.rpy
+- Asset management with persistent JSON manifests
+- File-system commands (read, write, list directory)
+- Game export to a target directory
 
 ### Changed
 - Rebranded from "Ren'Py AI Builder" to "Ren'PyPunzle"
@@ -32,23 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Enhanced TypeScript configuration with strict mode
 - Added ESLint and Prettier for code quality
 - Optimized Rust build with LTO and stripping
+- Replaced unsafe `static mut DEBUGGER` with safe Tauri managed state (`Mutex<Debugger>`)
 
 ### Fixed
 - Ren'Py apostrophe parsing error in AdvancedEditor
-- Missing icon imports (TreasureIcon, GemsIcon, SpellbookIcon)
+- Missing Rust backend modules (ai, renpy, project, assets, file_system)
 - Missing TypeScript configuration files
 - Port conflicts in development server
-
-## [0.1.0] - 2024-01-XX
-
-### Added
-- Initial release of Ren'Py AI Builder
-- Basic project creation and management
-- AI-powered story generation
-- Asset management system
-- Script editor with Monaco
-- Game preview functionality
-- Settings and configuration
-- Integration with Ollama and cloud AI providers
-- Ren'Py script generation
-- Image and audio generation (placeholder)

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { invoke } from '@tauri-apps/api/tauri'
 
 interface AIModel {
   name: string
@@ -30,7 +31,7 @@ interface AIState {
   testConnection: (modelName: string) => Promise<boolean>
 }
 
-export const useAIStore = create<AIState>((set, get) => ({
+export const useAIStore = create<AIState>((set, _get) => ({
   availableModels: [],
   config: {
     ollama_url: 'http://localhost:11434',
@@ -53,7 +54,6 @@ export const useAIStore = create<AIState>((set, get) => ({
   testConnection: async (modelName) => {
     set({ isLoading: true })
     try {
-      const { invoke } = await import('@tauri-apps/api/tauri')
       const result = await invoke('test_ai_connection', { modelName })
       set({ isLoading: false })
       return result as boolean

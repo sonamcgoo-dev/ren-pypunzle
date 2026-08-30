@@ -4,7 +4,6 @@ import { useProjectStore } from '../store/projectStore'
 import { 
   FolderIcon, 
   PlusIcon, 
-  TrashIcon, 
   SettingsIcon,
   ClockIcon,
   LayersIcon,
@@ -21,10 +20,8 @@ const WorkspaceManager: React.FC = () => {
     createWorkspace, 
     switchWorkspace, 
     deleteWorkspace,
-    updateWorkspaceSettings,
     addProjectToWorkspace,
     removeProjectFromWorkspace,
-    addRecentProject,
     clearRecentProjects,
     createBatchOperation,
     completeBatchOperation,

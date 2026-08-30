@@ -9,18 +9,14 @@ import {
   DownloadIcon,
   PlayIcon,
   SettingsIcon,
-  TerminalIcon
 } from 'lucide-react'
 
 const ExtensionManager: React.FC = () => {
   const { 
     extensions, 
     tasks, 
-    addExtension, 
-    removeExtension, 
     enableExtension, 
     disableExtension,
-    updateExtensionConfig,
     executeCapability,
     getTasks,
     installExtension,
